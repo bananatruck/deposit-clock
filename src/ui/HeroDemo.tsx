@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { localToday } from '../core/civil.ts'
 import { buildPlan, type ItemId } from '../core/plan.ts'
 import { SAMPLE_INPUTS } from '../core/sample.ts'
@@ -31,12 +31,23 @@ export function HeroDemo({ today = localToday() }: { today?: string }) {
     [openLaw],
   )
 
+  // data-walkthrough says whether the step timer is installed ("running") or not ("stopped"); it is set
+  // where the timer is, so a test that controls the clock can wait for it before advancing time.
+  const bodyRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (!playing) return
+    const body = bodyRef.current
+    if (!playing) {
+      body?.setAttribute('data-walkthrough', 'stopped')
+      return
+    }
     const timer = window.setInterval(() => {
       setSelected((current) => WALK[(WALK.indexOf(current) + 1) % WALK.length]!)
     }, STEP_MS)
-    return () => window.clearInterval(timer)
+    body?.setAttribute('data-walkthrough', 'running')
+    return () => {
+      window.clearInterval(timer)
+      body?.setAttribute('data-walkthrough', 'stopped')
+    }
   }, [playing])
 
   return (
@@ -54,7 +65,7 @@ export function HeroDemo({ today = localToday() }: { today?: string }) {
           </button>
         )}
       </div>
-      <div className="window-body">
+      <div className="window-body" ref={bodyRef}>
         <LawContext.Provider value={openLawPaused}>
           <Planner
             items={plan.items}

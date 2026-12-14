@@ -203,6 +203,15 @@ describe('the hero walkthrough', () => {
   })
 
 
+  it('marks whether its timer is running, so a test controlling the clock knows when to advance it', () => {
+    vi.useFakeTimers()
+    render(<HeroDemo today={TODAY} />)
+    const body = document.querySelector('.window-body')!
+    expect(body).toHaveAttribute('data-walkthrough', 'running')
+    fireEvent.click(screen.getByRole('button', { name: 'Pause the walkthrough' }))
+    expect(body).toHaveAttribute('data-walkthrough', 'stopped')
+  })
+
   it('steps through the dates and stops when paused', () => {
     vi.useFakeTimers()
     render(<HeroDemo today={TODAY} />)

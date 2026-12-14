@@ -61,7 +61,9 @@ async function walkthrough(browser: Browser, url: string, width: number, reduced
   await page.clock.install({ time: 0 })
   await page.clock.pauseAt(Date.now())
   await page.goto(url)
-  await page.locator('.hero-art .plan-item').first().waitFor()
+  // Wait until the hero has set up its timer (or decided not to), not just until it is painted.
+  const expected = width >= 900 && reducedMotion !== 'reduce' ? 'running' : 'stopped'
+  await page.locator(`.hero-art .window-body[data-walkthrough="${expected}"]`).waitFor()
   check((await pressedItem(page, '.hero-art')) === 'depositDue', `${label}: the hero opens on the deposit deadline`)
   if (width >= 900 && reducedMotion !== 'reduce') {
     await page.clock.runFor(STEP_MS - 100)
