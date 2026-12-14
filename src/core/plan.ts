@@ -54,6 +54,8 @@ export interface Note {
 export interface PlanItem {
   id: ItemId
   who: Who
+  /** A short label for the kind of date: "Your deadline", "Landlord deadline", "Window opens". */
+  tag: string
   title: string
   /** The date, or null when the item has no set date or is waiting for an input. */
   date: IsoDate | null
@@ -127,6 +129,7 @@ export function buildPlan(inputs: Inputs): Plan {
 
   items.push({
     id: 'ask',
+    tag: 'Your step',
     who: 'you',
     title: 'Ask for an initial inspection, in writing',
     date: null,
@@ -139,6 +142,7 @@ export function buildPlan(inputs: Inputs): Plan {
   const windowOpens = leaseEnd ? addDays(leaseEnd, -INSPECTION_WINDOW_DAYS) : null
   items.push({
     id: 'windowOpens',
+    tag: 'Window opens',
     who: 'landlord',
     title: 'Earliest day for the initial inspection',
     date: windowOpens,
@@ -168,6 +172,7 @@ export function buildPlan(inputs: Inputs): Plan {
     }
     items.push({
       id: 'noticeBy',
+    tag: 'Landlord deadline',
       who: 'landlord',
       title: 'Latest time for the landlord’s written notice of the inspection',
       date: before.kind === 'ok' ? before.wall.date : null,
@@ -199,6 +204,7 @@ export function buildPlan(inputs: Inputs): Plan {
     }
     items.push({
       id: 'inspection',
+    tag: 'Your date',
       who: 'entry',
       title: 'Your initial inspection',
       date: inspectionDate,
@@ -211,6 +217,7 @@ export function buildPlan(inputs: Inputs): Plan {
     if (leaseEnd && compareIso(inspectionDate, leaseEnd) <= 0) {
       items.push({
         id: 'fixPeriod',
+    tag: 'Your window',
         who: 'you',
         title: 'Fix what the inspection lists',
         date: inspectionDate,
@@ -233,6 +240,7 @@ export function buildPlan(inputs: Inputs): Plan {
   }
   items.push({
     id: 'moveOut',
+    tag: 'Your date',
     who: 'entry',
     title: 'You move out and hand back the keys',
     date: moveOut,
@@ -245,6 +253,7 @@ export function buildPlan(inputs: Inputs): Plan {
   const depositDue = moveOut ? addDays(moveOut, RETURN_DAYS) : null
   items.push({
     id: 'depositDue',
+    tag: 'Landlord deadline',
     who: 'landlord',
     title: 'Deposit back, with an itemized statement',
     date: depositDue,
@@ -268,6 +277,7 @@ export function buildPlan(inputs: Inputs): Plan {
   const requestBy = statementReceived ? addDays(statementReceived, REQUEST_DAYS) : null
   items.push({
     id: 'requestBy',
+    tag: 'Your deadline',
     who: 'you',
     title: 'Last day to ask for receipts and other documents',
     date: requestBy,
@@ -292,6 +302,7 @@ export function buildPlan(inputs: Inputs): Plan {
   }
   items.push({
     id: 'documentsDue',
+    tag: 'Landlord deadline',
     who: 'landlord',
     title: 'Documents due from the landlord',
     date: documentsDue,
