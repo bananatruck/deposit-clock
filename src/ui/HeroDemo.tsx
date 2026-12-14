@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { localToday } from '../core/civil.ts'
 import { buildPlan, type ItemId } from '../core/plan.ts'
 import { SAMPLE_INPUTS } from '../core/sample.ts'
 import SpotlightCard from '../vendor/react-bits/SpotlightCard.tsx'
+import { LawContext, useOpenLaw, type OpenLaw } from './law.tsx'
 import { useReducedMotion, useWideLayout } from './motion.ts'
 import { Planner } from './Planner.tsx'
 
@@ -19,6 +20,16 @@ export function HeroDemo({ today = localToday() }: { today?: string }) {
   const [selected, setSelected] = useState<ItemId>('depositDue')
   const [paused, setPaused] = useState(false)
   const playing = !still && !paused
+  // Opening the full section from the hero pauses the walkthrough, so the detail holding the button that
+  // opened it stays on the page and focus can go back to that button when the section closes.
+  const openLaw = useOpenLaw()
+  const openLawPaused = useCallback<OpenLaw>(
+    (id, opener) => {
+      setPaused(true)
+      openLaw(id, opener)
+    },
+    [openLaw],
+  )
 
   useEffect(() => {
     if (!playing) return
@@ -44,17 +55,19 @@ export function HeroDemo({ today = localToday() }: { today?: string }) {
         )}
       </div>
       <div className="window-body">
-        <Planner
-          items={plan.items}
-          today={today}
-          selected={selected}
-          onSelect={(id) => {
-            setPaused(true)
-            setSelected(id)
-          }}
-          idPrefix="hero"
-          firstQuoteOnly
-        />
+        <LawContext.Provider value={openLawPaused}>
+          <Planner
+            items={plan.items}
+            today={today}
+            selected={selected}
+            onSelect={(id) => {
+              setPaused(true)
+              setSelected(id)
+            }}
+            idPrefix="hero"
+            firstQuoteOnly
+          />
+        </LawContext.Provider>
       </div>
     </SpotlightCard>
   )

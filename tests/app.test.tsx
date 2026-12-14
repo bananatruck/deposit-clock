@@ -160,6 +160,21 @@ describe('the full section', () => {
 })
 
 describe('the hero walkthrough', () => {
+  it('holds still while the full section is open from the hero, so focus can return to the button that opened it', () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame'] })
+    render(<App today={TODAY} />)
+    const button = within(document.getElementById('hero-detail')!).getByRole('button', { name: 'Show in the full section' })
+    fireEvent.click(button)
+    expect(document.querySelector('dialog.statute')).toHaveAttribute('open')
+    act(() => vi.advanceTimersByTime(STEP_MS * 3))
+    expect(button.isConnected).toBe(true)
+    fireEvent.click(within(document.querySelector('dialog.statute') as HTMLElement).getByRole('button', { name: 'Close' }))
+    act(() => vi.advanceTimersByTime(50))
+    expect(button).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Play the walkthrough' })).toBeInTheDocument()
+  })
+
+
   it('steps through the dates and stops when paused', () => {
     vi.useFakeTimers()
     render(<HeroDemo today={TODAY} />)
