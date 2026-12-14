@@ -56,7 +56,7 @@ Details that the tests pin down:
   It is the version "(Amended by Stats. 2025, Ch. 340, Sec. 1. (AB 414) Effective January 1, 2026.)", as the page's history note says.
   `law/SOURCE.md` records the retrieval and a check: with whitespace collapsed, the text from "1950.5." to the end of the history note is 26,194 characters with SHA-256 `6cb82bf45c581a224a9d9d447d9fcf268ad54ac080886e6050116d5791aa65db`.
   The file is bundled unchanged; the app imports it as raw text.
-- The app recomputes that SHA-256 in the browser on every visit and shows whether it matches.
+- The app recomputes that SHA-256 in the browser on every visit, on the same whitespace-collapsed text, and shows whether it matches.
 - `src/law/parse.ts` splits the section into paragraphs and files each under its citation, such as `(h)(1)(A)(ii)(I)`.
 - `tests/law.test.ts` checks, for every quote the app can show, that it is a whole sentence of the bundled file and that it lies inside the subdivision it is labelled with.
 - `tests/app.test.tsx` renders the page, opens every date in the tool and both receipts rules, and checks that every quote on screen is a sentence of the bundled file with its own citation next to it.
@@ -127,7 +127,7 @@ The statute text is California law, bundled so it can be quoted; it is not cover
 
 Deposit Clock was built for Syntax Hacks 2026 during the event, which opened at 9:00 pm Pacific time on December 13, 2026; the first commit is after that.
 It was built by AI coding agents directed by the author, Keshav Jindal, who chose the problem, the scope and the design direction.
-The statute text was copied from the official page the same night and verified character for character, as `law/SOURCE.md` records.
+The statute text was copied from the official page the same night and checked against it after collapsing whitespace: the two had the same length and SHA-256, as `law/SOURCE.md` records.
 
 ## Licence
 

@@ -116,7 +116,7 @@ export function App({ today }: { today?: string }) {
           <div className="fact">
             <p className="fact-big">Checked here</p>
             <p>
-              Your browser hashes the bundled text against the record made when it was retrieved. <HashStatus result={hash} />
+              Your browser hashes the bundled text, with whitespace collapsed, and compares it with the record made when it was retrieved. <HashStatus result={hash} />
             </p>
           </div>
           <div className="fact">

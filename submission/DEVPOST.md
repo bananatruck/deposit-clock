@@ -48,7 +48,7 @@ Ana and every name and address in the sample are written for this project and la
 ## How we built it
 
 - React, TypeScript and Vite, deployed to GitHub Pages; no server, no account, no storage.
-- The statute text was copied from the official California Legislative Information page on the night the event opened, December 13, 2026, and checked character for character; `law/SOURCE.md` records the URL, the time, the version (effective January 1, 2026) and a SHA-256.
+- The statute text was copied from the official California Legislative Information page on the night the event opened, December 13, 2026, and checked against the page with whitespace collapsed (same length, same SHA-256); `law/SOURCE.md` records the URL, the time, the version (effective January 1, 2026) and a SHA-256.
 - A small parser files every paragraph of the section under its citation, down to `(h)(1)(A)(ii)(I)`.
 - Every sentence the app quotes lives in one file, and a test checks that each is a whole sentence of the bundled text inside the subdivision it is labelled with.
 - Calendar dates have no time zone and go through a day number, so month ends, leap days and year ends follow one formula.
