@@ -1,0 +1,40 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { EMPTY_LETTER, buildLetter } from '../src/core/letter.ts'
+import { EMPTY_INPUTS } from '../src/core/plan.ts'
+import { SAMPLE_INPUTS, SAMPLE_LETTER } from '../src/core/sample.ts'
+
+const FILE = readFileSync(join(import.meta.dirname, '..', 'law', 'civ-1950.5.txt'), 'utf8')
+
+function quotesIn(letter: string): string[] {
+  return [...letter.matchAll(/^"(.+)"$/gm)].map((m) => m[1]!)
+}
+
+describe('the request letter template', () => {
+  it('fills the sample details and dates', () => {
+    const letter = buildLetter(SAMPLE_INPUTS, SAMPLE_LETTER, '2027-05-03')
+    expect(letter).toContain('My tenancy ends on May 31, 2027, and I plan to move out on May 29, 2027.')
+    expect(letter).toContain('I would like the inspection on May 20, 2027 at 10:00 am')
+    expect(letter).toContain('on or after May 17, 2027')
+    expect(letter).toContain('Civil Code section 1950.5(f)(1) reads:')
+    expect(letter).toContain('Re: Request for documentation of deductions from my security deposit')
+    expect(letter).toContain('on June 14, 2027')
+  })
+
+  it('quotes only whole sentences of the bundled text', () => {
+    const letter = buildLetter(SAMPLE_INPUTS, SAMPLE_LETTER, '2027-05-03')
+    const quotes = quotesIn(letter)
+    expect(quotes.length).toBe(4)
+    for (const q of quotes) expect(FILE).toContain(q)
+  })
+
+  it('leaves visible placeholders for anything blank and adds no documentation request unless asked', () => {
+    const letter = buildLetter(EMPTY_INPUTS, EMPTY_LETTER, '')
+    for (const placeholder of ['[Your name]', '[Date]', '[Landlord address]', '[lease end date]', '[two weeks before your lease ends]']) {
+      expect(letter).toContain(placeholder)
+    }
+    expect(letter).not.toContain('documentation')
+    expect(quotesIn(letter).length).toBe(2)
+  })
+})
