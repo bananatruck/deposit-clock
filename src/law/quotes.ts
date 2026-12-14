@@ -97,6 +97,16 @@ export const QUOTES = {
     sentence: 'The landlord shall also include, along with and at the same time the itemized statement is sent, copies of documents showing charges incurred and deducted by the landlord to repair or clean the premises, as follows:',
     mark: 'copies of documents showing charges incurred and deducted',
   },
+  goodFaithEstimate: {
+    cite: '(h)(3)',
+    sentence: 'If a repair to be done by the landlord or the landlord’s employee cannot reasonably be completed within 21 calendar days after the tenant has vacated the premises, or if the documents from a person or entity providing services, materials, or supplies are not in the landlord’s possession within 21 calendar days after the tenant has vacated the premises, the landlord may deduct the amount of a good faith estimate of the charges that will be incurred and provide that estimate with the itemized statement.',
+    mark: 'the landlord may deduct the amount of a good faith estimate of the charges that will be incurred',
+  },
+  estimateFollowUp: {
+    cite: '(h)(3)',
+    sentence: 'Within 14 calendar days of completing the repair or receiving the documentation, the landlord shall complete the requirements in paragraphs (1) and (2) in the manner specified.',
+    mark: 'Within 14 calendar days of completing the repair or receiving the documentation',
+  },
   documentsExceptions: {
     cite: '(h)(4)',
     sentence: 'The landlord need not comply with paragraph (2) or (3) if either of the following applies:',

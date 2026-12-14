@@ -74,10 +74,14 @@ function Deductions({ plan }: { plan: Plan }) {
         <strong>{amount}</strong> is more than $125.
       </p>
       <Quote id="documents" />
+      <Quote id="goodFaithEstimate" />
+      <Quote id="estimateFollowUp" />
       <Quote id="smallDeductions" />
       <Summary>
-        Above $125, copies of the receipts, invoices or other documents for the charges have to come with the itemized statement,
-        unless you signed a waiver under (h)(4)(B), which the app does not check.
+        Above $125, copies of the receipts, invoices or other documents for the charges come with the itemized statement. If a
+        repair cannot reasonably be finished, or the documents are not in hand, within 21 days of your move-out, the landlord may
+        deduct a good faith estimate instead and send the documents within 14 days of finishing the repair or receiving them. A
+        waiver you signed under (h)(4)(B) also changes this; the app does not check for one.
       </Summary>
     </>
   )

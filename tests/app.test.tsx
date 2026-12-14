@@ -104,6 +104,16 @@ describe('the tool', () => {
     expect(screen.getAllByText('Enter a date in the years 2000 to 2099.').length).toBe(2)
   })
 
+  it('qualifies the rule above $125 with the good faith estimate in (h)(3), quoted', () => {
+    render(<App today={TODAY} />)
+    fireEvent.change(screen.getByLabelText('Deductions for repairs and cleaning, in dollars'), { target: { value: '300' } })
+    const card = document.querySelector<HTMLElement>('.rule-card')!
+    expect(card.querySelector('[data-quote="goodFaithEstimate"]')).not.toBeNull()
+    expect(card.querySelector('[data-quote="estimateFollowUp"]')).not.toBeNull()
+    expect(card.querySelector('.summary')).toHaveTextContent('good faith estimate')
+    expectEveryShownQuoteIsTheLaw()
+  })
+
   it('reports an amount that is not dollars next to its field', () => {
     render(<App today={TODAY} />)
     const field = screen.getByLabelText('Deductions for repairs and cleaning, in dollars')
