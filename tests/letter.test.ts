@@ -49,4 +49,11 @@ describe('the request letter template', () => {
     expect(letter).toContain('[two weeks before your lease ends]')
     expect(letter).toContain('My tenancy ends on [lease end date], and I plan to move out on [move-out date].')
   })
+  it('does not propose a time that clocks skip that night in California', () => {
+    const skipped = buildLetter({ ...EMPTY_INPUTS, inspectionDate: '2027-03-14', inspectionTime: '02:30' }, EMPTY_LETTER, '')
+    expect(skipped).toContain('I would like the inspection on March 14, 2027 at [time]')
+    expect(skipped).not.toContain('2:30 am')
+    const valid = buildLetter({ ...EMPTY_INPUTS, inspectionDate: '2027-03-14', inspectionTime: '03:30' }, EMPTY_LETTER, '')
+    expect(valid).toContain('March 14, 2027 at 3:30 am')
+  })
 })

@@ -2,7 +2,7 @@
 // no other legal statement. Blank fields stay as visible [bracketed] placeholders.
 
 import { addDays, formatDate } from './civil.ts'
-import { formatTime } from './pacific.ts'
+import { formatTime, resolveWall } from './pacific.ts'
 import { inspectionTimeOf, usableDate, type Inputs } from './plan.ts'
 import { QUOTES, fullCite } from '../law/quotes.ts'
 
@@ -46,8 +46,10 @@ export function buildLetter(inputs: Inputs, details: LetterDetails, today: strin
   const usableLeaseEnd = usableDate(leaseEnd)
   const windowOpens = usableLeaseEnd ? formatDate(addDays(usableLeaseEnd, -14)) : '[two weeks before your lease ends]'
   const inspectionDate = usableDate(inputs.inspectionDate)
+  // A time that is not a time, or that clocks skip on that date in California, stays a placeholder.
   const usableTime = inspectionTimeOf(inputs.inspectionTime)
-  const time = usableTime ? formatTime(usableTime) : '[time]'
+  const timeExists = usableTime !== null && (!inspectionDate || resolveWall({ date: inspectionDate, time: usableTime }).kind !== 'missing')
+  const time = usableTime && timeExists ? formatTime(usableTime) : '[time]'
 
   lines.push(or(details.tenantName, 'Your name'))
   lines.push(or(details.unitAddress, 'Your address at the rental'))
