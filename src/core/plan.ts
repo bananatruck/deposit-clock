@@ -112,9 +112,10 @@ function dateOrNull(value: string): IsoDate | null {
 const ORDER: ItemId[] = ['ask', 'windowOpens', 'noticeBy', 'inspection', 'fixPeriod', 'moveOut', 'depositDue', 'requestBy', 'documentsDue']
 
 export function parseDollars(value: string): number | null {
-  const v = value.trim().replace(/^\$/, '').replace(/,/g, '')
-  if (!/^\d+(\.\d{1,2})?$/.test(v)) return null
-  return Number(v)
+  const v = value.trim().replace(/^\$/, '')
+  // Commas only as thousands separators ("1,250"), never as a decimal mark ("12,50").
+  if (!/^(\d{1,3}(,\d{3})+|\d+)(\.\d{1,2})?$/.test(v)) return null
+  return Number(v.replace(/,/g, ''))
 }
 
 export function buildPlan(inputs: Inputs): Plan {

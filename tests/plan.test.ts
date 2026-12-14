@@ -172,3 +172,10 @@ describe('relative days', () => {
     expect(relative('2027-06-01', '2027-06-19')).toBe('18 days ago')
   })
 })
+
+describe('dollar amounts with commas', () => {
+  it('accepts thousands grouped in threes and rejects other commas', () => {
+    expect(['1,250', '12,500.50', '1,000,000'].map(parseDollars)).toEqual([1250, 12500.5, 1000000])
+    expect(['12,50', '1,25', ',125', '125,', '1,2500', '12,345,6'].map(parseDollars)).toEqual([null, null, null, null, null, null])
+  })
+})
