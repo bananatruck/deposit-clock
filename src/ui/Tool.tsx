@@ -39,6 +39,15 @@ function sampleCount(inputs: Inputs, details: LetterDetails): number {
   return n
 }
 
+/** Empties every field that still holds its sample value and leaves the rest as the renter entered them. */
+export function withoutSample<T extends object>(values: T, sample: T, empty: T): T {
+  const out = { ...values }
+  for (const key of Object.keys(sample) as (keyof T)[]) {
+    if (values[key] === sample[key]) out[key] = empty[key]
+  }
+  return out
+}
+
 function Deductions({ plan }: { plan: Plan }) {
   const d = plan.deductions
   if (d.kind === 'none' || d.kind === 'invalid') {
@@ -115,9 +124,9 @@ export function Tool({ today = localToday() }: { today?: string }) {
             type="button"
             className="button button-quiet"
             onClick={() => {
-              setInputs(EMPTY_INPUTS)
-              setDetails(EMPTY_LETTER)
-              setEdited(null)
+              // Only the sample goes: the renter's own entries and any edits to the letter stay.
+              setInputs((prev) => withoutSample(prev, SAMPLE_INPUTS, EMPTY_INPUTS))
+              setDetails((prev) => withoutSample(prev, SAMPLE_LETTER, EMPTY_LETTER))
             }}
           >
             Clear the sample

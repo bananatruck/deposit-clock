@@ -133,6 +133,24 @@ describe('the tool', () => {
     expect(letter.value).not.toContain('Ana')
   })
 
+  it('clears only the sample values, keeping what the renter entered and their edited letter', async () => {
+    const user = userEvent.setup()
+    render(<App today={TODAY} />)
+    fireEvent.change(screen.getByLabelText('Your name'), { target: { value: 'Sam Example' } })
+    fireEvent.change(screen.getByLabelText('The day you move out'), { target: { value: '2027-08-01' } })
+    const letter = screen.getByLabelText('Letter text (you can edit it here)') as HTMLTextAreaElement
+    fireEvent.change(letter, { target: { value: 'My own words' } })
+    await user.click(screen.getByRole('button', { name: 'Clear the sample' }))
+    expect(screen.getByLabelText('Your name')).toHaveValue('Sam Example')
+    expect(screen.getByLabelText('The day you move out')).toHaveValue('2027-08-01')
+    expect(screen.getByLabelText('The day your lease ends')).toHaveValue('')
+    expect(screen.getByLabelText('Landlord address')).toHaveValue('')
+    expect(letter.value).toBe('My own words')
+    expect(within(tool()).getByRole('status')).toHaveTextContent('No sample values left.')
+    await user.click(screen.getByRole('button', { name: 'Undo my edits' }))
+    expect(letter.value.startsWith('Sam Example')).toBe(true)
+  })
+
   it('keeps the renter’s edits to the letter until they undo them, and prints', async () => {
     const user = userEvent.setup()
     const print = vi.fn()
