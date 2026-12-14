@@ -56,10 +56,10 @@ async function walkthrough(browser: Browser, url: string, width: number, reduced
   const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion })
   const errors = watchErrors(page)
   await page.addInitScript(recordLayoutShift)
-  // Install a clock that stands still until the checks advance it.
-  const start = Date.now()
-  await page.clock.install({ time: start })
-  await page.clock.pauseAt(start + 1000)
+  // Install a clock at the epoch and stop it at the real start time, so it stands still until the checks
+  // advance it, however long the setup takes.
+  await page.clock.install({ time: 0 })
+  await page.clock.pauseAt(Date.now())
   await page.goto(url)
   await page.locator('.hero-art .plan-item').first().waitFor()
   check((await pressedItem(page, '.hero-art')) === 'depositDue', `${label}: the hero opens on the deposit deadline`)
