@@ -94,7 +94,17 @@ describe('the tool', () => {
     expect(within(tool()).getByRole('status')).toHaveTextContent('Sample values in 12 fields.')
   })
 
-  it('reports a date that does not exist next to its field', () => {
+  it('reports a date outside the supported years next to its field, without breaking the page', () => {
+    render(<App today={TODAY} />)
+    const field = screen.getByLabelText('The day your lease ends')
+    fireEvent.change(field, { target: { value: '1900-01-01' } })
+    expect(field).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByText('Enter a date in the years 2000 to 2099.')).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('The day you move out'), { target: { value: '2200-12-31' } })
+    expect(screen.getAllByText('Enter a date in the years 2000 to 2099.').length).toBe(2)
+  })
+
+  it('reports an amount that is not dollars next to its field', () => {
     render(<App today={TODAY} />)
     const field = screen.getByLabelText('Deductions for repairs and cleaning, in dollars')
     fireEvent.change(field, { target: { value: 'about 100' } })

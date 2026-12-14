@@ -1,9 +1,9 @@
 // The printable request letters: a template the renter edits and sends. It quotes the section and makes
 // no other legal statement. Blank fields stay as visible [bracketed] placeholders.
 
-import { formatDate, isIsoDate, addDays } from './civil.ts'
+import { addDays, formatDate } from './civil.ts'
 import { formatTime } from './pacific.ts'
-import { inspectionTimeOf, type Inputs } from './plan.ts'
+import { inspectionTimeOf, usableDate, type Inputs } from './plan.ts'
 import { QUOTES, fullCite } from '../law/quotes.ts'
 
 export interface LetterDetails {
@@ -32,7 +32,8 @@ function or(value: string, placeholder: string): string {
 }
 
 function dateOr(value: string, placeholder: string): string {
-  return isIsoDate(value.trim()) ? formatDate(value.trim()) : `[${placeholder}]`
+  const d = usableDate(value)
+  return d ? formatDate(d) : `[${placeholder}]`
 }
 
 function quoted(id: keyof typeof QUOTES): string {
@@ -42,8 +43,9 @@ function quoted(id: keyof typeof QUOTES): string {
 export function buildLetter(inputs: Inputs, details: LetterDetails, today: string): string {
   const lines: string[] = []
   const leaseEnd = inputs.leaseEnd.trim()
-  const windowOpens = isIsoDate(leaseEnd) ? formatDate(addDays(leaseEnd, -14)) : '[two weeks before your lease ends]'
-  const hasInspection = isIsoDate(inputs.inspectionDate.trim())
+  const usableLeaseEnd = usableDate(leaseEnd)
+  const windowOpens = usableLeaseEnd ? formatDate(addDays(usableLeaseEnd, -14)) : '[two weeks before your lease ends]'
+  const inspectionDate = usableDate(inputs.inspectionDate)
   const usableTime = inspectionTimeOf(inputs.inspectionTime)
   const time = usableTime ? formatTime(usableTime) : '[time]'
 
@@ -68,9 +70,9 @@ export function buildLetter(inputs: Inputs, details: LetterDetails, today: strin
   lines.push('')
   lines.push(quoted('inspectionWindow'))
   lines.push('')
-  if (hasInspection) {
+  if (inspectionDate) {
     lines.push(
-      `I would like the inspection on ${formatDate(inputs.inspectionDate.trim())} at ${time}, or at another date and time that works for both of us on or after ${windowOpens}.`,
+      `I would like the inspection on ${formatDate(inspectionDate)} at ${time}, or at another date and time that works for both of us on or after ${windowOpens}.`,
     )
   } else {
     lines.push(`I would like to agree on a date and time for the inspection on or after ${windowOpens}.`)

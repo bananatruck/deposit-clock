@@ -179,3 +179,18 @@ describe('dollar amounts with commas', () => {
     expect(['12,50', '1,25', ',125', '125,', '1,2500', '12,345,6'].map(parseDollars)).toEqual([null, null, null, null, null, null])
   })
 })
+
+describe('dates far from today', () => {
+  it('are reported as a field problem instead of computed', () => {
+    const plan = buildPlan({ ...EMPTY_INPUTS, leaseEnd: '1900-01-01', moveOut: '2200-12-31', statementReceived: '1999-12-31' })
+    expect(plan.problems.leaseEnd).toBe('Enter a date in the years 2000 to 2099.')
+    expect(plan.problems.moveOut).toBe('Enter a date in the years 2000 to 2099.')
+    expect(plan.problems.statementReceived).toBe('Enter a date in the years 2000 to 2099.')
+    expect(plan.items.find((i) => i.id === 'windowOpens')?.date).toBeNull()
+    expect(plan.items.find((i) => i.id === 'depositDue')?.date).toBeNull()
+  })
+  it('keep working at the ends of the range', () => {
+    expect(item({ leaseEnd: '2000-01-01' }, 'windowOpens')?.date).toBe('1999-12-18')
+    expect(item({ moveOut: '2099-12-31' }, 'depositDue')?.date).toBe('2100-01-21')
+  })
+})

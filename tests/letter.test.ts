@@ -44,4 +44,9 @@ describe('the request letter template', () => {
     const bad = buildLetter({ ...EMPTY_INPUTS, inspectionDate: '2027-06-01', inspectionTime: '25:00' }, EMPTY_LETTER, '')
     expect(bad).toContain('June 1, 2027 at [time]')
   })
+  it('does not compute dates from inputs outside the years 2000 to 2099', () => {
+    const letter = buildLetter({ ...EMPTY_INPUTS, leaseEnd: '1900-01-01', moveOut: '2200-12-31', inspectionDate: '1900-01-01' }, EMPTY_LETTER, '')
+    expect(letter).toContain('[two weeks before your lease ends]')
+    expect(letter).toContain('My tenancy ends on [lease end date], and I plan to move out on [move-out date].')
+  })
 })

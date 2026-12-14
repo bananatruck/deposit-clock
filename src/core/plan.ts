@@ -104,9 +104,17 @@ export const COMPLY_DAYS = 14
 export const NOTICE_HOURS = 48
 export const DOCUMENTS_THRESHOLD = 125
 
-function dateOrNull(value: string): IsoDate | null {
+// Entered dates must fall in these years, so every date computed from them (at most 21 days either way)
+// stays inside what the calendar functions accept.
+export const FIRST_YEAR = 2000
+export const LAST_YEAR = 2099
+
+/** An entered date the engine can use: a real calendar date in the supported years, or null. */
+export function usableDate(value: string): IsoDate | null {
   const v = value.trim()
-  return isIsoDate(v) ? v : null
+  if (!isIsoDate(v)) return null
+  const year = Number(v.slice(0, 4))
+  return year >= FIRST_YEAR && year <= LAST_YEAR ? v : null
 }
 
 const ORDER: ItemId[] = ['ask', 'windowOpens', 'noticeBy', 'inspection', 'fixPeriod', 'moveOut', 'depositDue', 'requestBy', 'documentsDue']
@@ -123,8 +131,12 @@ export function buildPlan(inputs: Inputs): Plan {
   const check = (field: keyof Inputs, label: string): IsoDate | null => {
     const raw = inputs[field].trim()
     if (raw === '') return null
-    const d = dateOrNull(raw)
-    if (!d) problems[field] = `${label} is not a calendar date.`
+    if (!isIsoDate(raw)) {
+      problems[field] = `${label} is not a calendar date.`
+      return null
+    }
+    const d = usableDate(raw)
+    if (!d) problems[field] = `Enter a date in the years ${FIRST_YEAR} to ${LAST_YEAR}.`
     return d
   }
   const moveOut = check('moveOut', 'The move-out day')
