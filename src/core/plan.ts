@@ -87,6 +87,16 @@ export interface Plan {
   problems: Partial<Record<keyof Inputs, string>>
 }
 
+/** The inspection time used when the renter leaves the field blank. */
+export const DEFAULT_INSPECTION_TIME = '10:00'
+
+/** The inspection time to use: the default when blank, the entry when it is a time, null when it is not. */
+export function inspectionTimeOf(raw: string): string | null {
+  const v = raw.trim()
+  if (v === '') return DEFAULT_INSPECTION_TIME
+  return isTime(v) ? v : null
+}
+
 export const INSPECTION_WINDOW_DAYS = 14
 export const RETURN_DAYS = 21
 export const REQUEST_DAYS = 14
@@ -121,9 +131,9 @@ export function buildPlan(inputs: Inputs): Plan {
   const inspectionDate = check('inspectionDate', 'The inspection date')
   const statementReceived = check('statementReceived', 'The day you received the statement')
   const requestReceived = check('requestReceived', 'The day the landlord received your request')
-  const rawTime = inputs.inspectionTime.trim()
-  const inspectionTime = rawTime === '' ? '10:00' : rawTime
-  if (rawTime !== '' && !isTime(rawTime)) problems.inspectionTime = 'The inspection time is not a time of day.'
+  const usableTime = inspectionTimeOf(inputs.inspectionTime)
+  const inspectionTime = usableTime ?? DEFAULT_INSPECTION_TIME
+  if (usableTime === null) problems.inspectionTime = 'The inspection time is not a time of day.'
 
   const items: PlanItem[] = []
 

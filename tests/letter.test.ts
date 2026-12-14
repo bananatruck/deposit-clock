@@ -37,4 +37,11 @@ describe('the request letter template', () => {
     expect(letter).not.toContain('documentation')
     expect(quotesIn(letter).length).toBe(2)
   })
+
+  it('uses the planner’s 10:00 am for a blank inspection time, and a placeholder only for a time that is not one', () => {
+    const blank = buildLetter({ ...EMPTY_INPUTS, inspectionDate: '2027-06-01', inspectionTime: '  ' }, EMPTY_LETTER, '')
+    expect(blank).toContain('I would like the inspection on June 1, 2027 at 10:00 am')
+    const bad = buildLetter({ ...EMPTY_INPUTS, inspectionDate: '2027-06-01', inspectionTime: '25:00' }, EMPTY_LETTER, '')
+    expect(bad).toContain('June 1, 2027 at [time]')
+  })
 })

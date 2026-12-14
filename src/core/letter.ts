@@ -2,8 +2,8 @@
 // no other legal statement. Blank fields stay as visible [bracketed] placeholders.
 
 import { formatDate, isIsoDate, addDays } from './civil.ts'
-import { formatTime, isTime } from './pacific.ts'
-import type { Inputs } from './plan.ts'
+import { formatTime } from './pacific.ts'
+import { inspectionTimeOf, type Inputs } from './plan.ts'
 import { QUOTES, fullCite } from '../law/quotes.ts'
 
 export interface LetterDetails {
@@ -44,7 +44,8 @@ export function buildLetter(inputs: Inputs, details: LetterDetails, today: strin
   const leaseEnd = inputs.leaseEnd.trim()
   const windowOpens = isIsoDate(leaseEnd) ? formatDate(addDays(leaseEnd, -14)) : '[two weeks before your lease ends]'
   const hasInspection = isIsoDate(inputs.inspectionDate.trim())
-  const time = isTime(inputs.inspectionTime.trim()) ? formatTime(inputs.inspectionTime.trim()) : '[time]'
+  const usableTime = inspectionTimeOf(inputs.inspectionTime)
+  const time = usableTime ? formatTime(usableTime) : '[time]'
 
   lines.push(or(details.tenantName, 'Your name'))
   lines.push(or(details.unitAddress, 'Your address at the rental'))
