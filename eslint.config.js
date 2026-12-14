@@ -4,7 +4,8 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
-  { ignores: ['dist', '.cache', 'node_modules'] },
+  // src/vendor holds third-party components kept as published; they are not linted against this repository's rules.
+  { ignores: ['dist', '.cache', 'node_modules', 'src/vendor'] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ['**/*.{ts,tsx,js}'],
