@@ -1240,7 +1240,8 @@ dialog.statute::backdrop {
 }
 
 .para mark:focus {
-  outline: 3px solid var(--ink);
+  outline: 2px solid var(--accent-deep);
+  outline-offset: 2px;
 }
 
 /* Smaller screens */
@@ -1264,6 +1265,12 @@ dialog.statute::backdrop {
   }
   .hero-art {
     padding: 28px 20px;
+    margin-top: 32px;
+  }
+  /* The hero is still at this width, so its answer can come first, above the list. */
+  .hero-art .plan-detail {
+    order: -1;
+    margin-bottom: 6px;
   }
   .how-panel {
     grid-template-columns: 1fr;
@@ -1303,7 +1310,19 @@ dialog.statute::backdrop {
     display: none;
   }
   .hero {
-    padding-top: 40px;
+    padding-top: 32px;
+  }
+  .status-pill {
+    margin-bottom: 18px;
+  }
+  .tags {
+    display: none;
+  }
+  .hero-grid {
+    gap: 18px;
+  }
+  .hero-right {
+    gap: 18px;
   }
   .hero-art {
     margin-left: calc(-1 * var(--gutter) + 6px);
