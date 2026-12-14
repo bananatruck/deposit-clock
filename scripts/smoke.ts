@@ -32,19 +32,56 @@ async function shot(page: Page, name: string, fullPage = false): Promise<void> {
 const pressedItem = (page: Page, scope: string) =>
   page.locator(`${scope} .plan-item[aria-pressed="true"]`).getAttribute('data-item')
 
+// Adds up layout shifts not caused by input from the moment the page starts, without using page timers,
+// so it also works on a page whose clock the test controls.
+function recordLayoutShift(): void {
+  const w = window as unknown as { __shift: number }
+  w.__shift = 0
+  new PerformanceObserver((list) => {
+    for (const e of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) {
+      if (!e.hadRecentInput) w.__shift += e.value
+    }
+  }).observe({ type: 'layout-shift', buffered: true })
+}
+
 async function layoutShift(page: Page): Promise<number> {
-  return page.evaluate(
-    () =>
-      new Promise<number>((resolve) => {
-        let total = 0
-        new PerformanceObserver((list) => {
-          for (const e of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) {
-            if (!e.hadRecentInput) total += e.value
-          }
-        }).observe({ type: 'layout-shift', buffered: true })
-        setTimeout(() => resolve(total), 300)
-      }),
-  )
+  await page.waitForTimeout(300)
+  return page.evaluate(() => (window as unknown as { __shift: number }).__shift)
+}
+
+// The walkthrough runs on the page's own timer, so these checks control the page's clock from before it loads
+// and advance it by exact intervals; how long screenshots or other checks take cannot change what they see.
+async function walkthrough(browser: Browser, url: string, width: number, reducedMotion: 'reduce' | 'no-preference'): Promise<void> {
+  const label = reducedMotion === 'reduce' ? 'reduced motion' : `${width}px`
+  const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion })
+  const errors = watchErrors(page)
+  await page.addInitScript(recordLayoutShift)
+  // Install a clock that stands still until the checks advance it.
+  const start = Date.now()
+  await page.clock.install({ time: start })
+  await page.clock.pauseAt(start + 1000)
+  await page.goto(url)
+  await page.locator('.hero-art .plan-item').first().waitFor()
+  check((await pressedItem(page, '.hero-art')) === 'depositDue', `${label}: the hero opens on the deposit deadline`)
+  if (width >= 900 && reducedMotion !== 'reduce') {
+    await page.clock.runFor(STEP_MS - 100)
+    check((await pressedItem(page, '.hero-art')) === 'depositDue', `${label}: the walkthrough holds a date for its whole interval`)
+    await page.clock.runFor(100)
+    check((await pressedItem(page, '.hero-art')) === 'requestBy', `${label}: the walkthrough moves on to the next date after one interval`)
+    await page.getByRole('button', { name: 'Pause the walkthrough' }).click()
+    await page.clock.runFor(STEP_MS * 3)
+    check((await pressedItem(page, '.hero-art')) === 'requestBy', `${label}: Pause the walkthrough holds the current date`)
+    await shot(page, `hero-paused-${width}`)
+  } else {
+    check((await page.getByRole('button', { name: /walkthrough/ }).count()) === 0, `${label}: the hero is still, with no pause control`)
+    await page.clock.runFor(STEP_MS * 3)
+    check((await pressedItem(page, '.hero-art')) === 'depositDue', `${label}: the hero does not move by itself`)
+    if (reducedMotion === 'reduce') await shot(page, `hero-reduced-${width}`)
+  }
+  const shift = await layoutShift(page)
+  check(shift < 0.05, `${label}: cumulative layout shift without input, across the walkthrough, is ${shift.toFixed(4)}`)
+  check(errors.length === 0, `${label}: no page errors on the walkthrough (${errors.join(' | ')})`)
+  await page.close()
 }
 
 async function scenario(browser: Browser, url: string, width: number): Promise<void> {
@@ -64,7 +101,6 @@ async function scenario(browser: Browser, url: string, width: number): Promise<v
     (await page.locator('.window-title').innerText()).includes('Sample: Ana’s move-out (a scenario, not a real renter)'),
     `${width}px: the hero labels its data as a sample scenario`,
   )
-  check((await pressedItem(page, '.hero-art')) === 'depositDue', `${width}px: the hero opens on the deposit deadline`)
   const heroDetail = page.locator('#hero-detail')
   check((await heroDetail.innerText()).includes('Saturday, June 19, 2027'), `${width}px: the hero shows June 19, 2027 for a May 29 move-out`)
   check(
@@ -72,22 +108,6 @@ async function scenario(browser: Browser, url: string, width: number): Promise<v
     `${width}px: the hero highlights the 21-day words of (h)(1)`,
   )
   await shot(page, `hero-${width}`)
-
-  if (width >= 900) {
-    await page.waitForTimeout(STEP_MS + 600)
-    check((await pressedItem(page, '.hero-art')) === 'requestBy', `${width}px: the walkthrough moves on to the next date`)
-    await page.getByRole('button', { name: 'Pause the walkthrough' }).click()
-    const held = await pressedItem(page, '.hero-art')
-    await page.waitForTimeout(STEP_MS + 600)
-    check((await pressedItem(page, '.hero-art')) === held, `${width}px: Pause the walkthrough holds the current date`)
-    await shot(page, `hero-paused-${width}`)
-  } else {
-    check((await page.getByRole('button', { name: /walkthrough/ }).count()) === 0, `${width}px: the hero is still at phone width, with no pause control`)
-    await page.waitForTimeout(STEP_MS + 600)
-    check((await pressedItem(page, '.hero-art')) === 'depositDue', `${width}px: the hero does not move by itself at phone width`)
-  }
-  const shift = await layoutShift(page)
-  check(shift < 0.05, `${width}px: cumulative layout shift without input is ${shift.toFixed(4)}`)
 
   await page.locator('#field-moveOut').fill('2028-02-10')
   const depositButton = page.locator('.tool .plan-item[data-item="depositDue"]')
@@ -141,23 +161,14 @@ async function scenario(browser: Browser, url: string, width: number): Promise<v
   await page.close()
 }
 
-async function reducedMotion(browser: Browser, url: string): Promise<void> {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
-  const errors = watchErrors(page)
-  await page.goto(url)
-  check((await page.getByRole('button', { name: /walkthrough/ }).count()) === 0, 'reduced motion: no walkthrough control')
-  await page.waitForTimeout(STEP_MS + 600)
-  check((await pressedItem(page, '.hero-art')) === 'depositDue', 'reduced motion: the hero is a still on the deposit deadline')
-  await shot(page, 'hero-reduced-1440')
-  check(errors.length === 0, `reduced motion: no page errors (${errors.join(' | ')})`)
-  await page.close()
-}
-
 const { url, server } = await serveDist()
 const browser = await chromium.launch({ executablePath: chromiumPath() })
 try {
-  for (const width of [1440, 390]) await scenario(browser, url, width)
-  await reducedMotion(browser, url)
+  for (const width of [1440, 390]) {
+    await walkthrough(browser, url, width, 'no-preference')
+    await scenario(browser, url, width)
+  }
+  await walkthrough(browser, url, 1440, 'reduce')
   console.log(`screenshots in ${outDir}`)
 } finally {
   await browser.close()

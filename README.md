@@ -77,8 +77,8 @@ Checks, the same as CI:
 pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm smoke
 ```
 
-- `pnpm test` runs 93 Vitest tests in 7 files: date arithmetic, California time, the rules engine (including the story's May 29, 2027 move-out, month ends, February 2028 and year ends), the letter, the statute and every quote, the page, and colour contrast.
-- `pnpm smoke` drives the production build in Chromium at 1440 and 390 pixels wide and with reduced motion, and prints 51 checks: the hash check matches, the hero's sample label and its June 19, 2027 answer, the walkthrough and its pause, a still hero at phone width and under reduced motion, layout shift, the skip link and visible focus, a keyboard-only date change with a leap-year answer, the full section opening at the highlighted sentence and focus returning after Escape, the receipts rule above $125, the letter and print showing only the letter, no horizontal scroll, and no page errors.
+- `pnpm test` runs 104 Vitest tests in 7 files: date arithmetic, California time, the rules engine (including the story's May 29, 2027 move-out, month ends, February 2028 and year ends), the letter, the statute and every quote, the page, and colour contrast.
+- `pnpm smoke` drives the production build in Chromium at 1440 and 390 pixels wide and with reduced motion, and prints 56 checks: the hash check matches, the hero’s sample label and its June 19, 2027 answer, the walkthrough moving after exactly one interval and holding when paused (on a page clock the test controls), a still hero at phone width and under reduced motion, layout shift, the skip link and visible focus, a keyboard-only date change with a leap-year answer, the full section opening at the highlighted sentence and focus returning after Escape, the receipts rule above $125, the letter and print showing only the letter, no horizontal scroll, and no page errors.
   It writes screenshots of each state to `.cache/smoke/`.
   Set `CHROMIUM_PATH` if Chromium is not found.
 - `pnpm build` prints the bundle size; at the time of writing the JavaScript is about 92 kB gzip and the CSS about 13 kB gzip.

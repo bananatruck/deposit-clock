@@ -60,7 +60,7 @@ Ana and every name and address in the sample are written for this project and la
 - **Real problem.** One person, a California renter moving out, and one problem: not knowing the dates.
   The demo shows her actual dates, May 17, May 18, June 19, June 28 and June 30, 2027, computed from her move-out and lease end.
 - **The build.** The hard parts are real: a parser for the section's citations, a date engine tested across month ends, leap years and the story's May 2027 move-out, 48 hours counted through clock changes, and a check that every quote on screen is the law.
-  `pnpm test` runs 93 tests in 7 files; `pnpm smoke` prints 51 checks of the built site at two widths and with reduced motion.
+  `pnpm test` runs 104 tests in 7 files; `pnpm smoke` prints 56 checks of the built site at two widths and with reduced motion.
 - **Originality.** The dates are not the point by themselves; each one carries the sentence of law that produced it, with its subdivision, inside the full text, so a renter can show a landlord exactly where a date comes from.
 - **The demo.** One link, no sign-in: the first screen is Ana's answer, June 19, 2027, next to the words "No later than 21 calendar days after the tenant has vacated the premises".
 
