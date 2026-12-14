@@ -801,10 +801,32 @@ mark {
   font-size: 0.95rem;
 }
 
+.rule-button {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: var(--ink-2);
+  background: none;
+  border: 0;
+  border-radius: var(--r1);
+  padding: 2px 4px;
+  margin-left: -4px;
+  cursor: pointer;
+}
+
+.rule-button:hover {
+  background: var(--subtle);
+  color: var(--ink);
+}
+
 .rule-list .cite {
   display: inline-block;
   min-width: 6.4em;
   color: var(--accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* Proofs */

@@ -1,6 +1,6 @@
 # Deposit Clock - video storyboard
 
-About 80 seconds, 8 panels, 171 spoken words.
+About 80 seconds, 8 panels, 161 spoken words.
 Human panels are stills to generate; the person is a scenario and the video says so on screen.
 Product panels are recorded on the live site at 1440 by 900.
 
@@ -20,7 +20,7 @@ Narration: "A friend says the landlord has about three weeks. That sounds like a
 
 On screen: a plain calendar for May and June 2027 with only one date circled, and four other days faintly marked with question marks.
 
-Narration: "But the law has more dates than that: an inspection she has to ask for, notice of it, the deposit, and a window to ask for receipts. Miss one and it is gone."
+Narration: "But the law has more dates than that: an inspection she has to ask for, notice of it, the deposit, and a window to ask for receipts."
 
 ## 4. The turn
 
@@ -50,4 +50,4 @@ Narration: "It is not legal advice. It does not cover local rules or disputes, a
 
 On screen: the brass band "Move out with your dates in hand", then the URL bananatruck.github.io/deposit-clock.
 
-Narration: "Ana moves out with her dates in hand. Deposit Clock, for every California renter."
+Narration: "Ana moves out with her dates in hand. Deposit Clock."

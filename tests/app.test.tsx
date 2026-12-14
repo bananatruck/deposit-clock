@@ -177,3 +177,21 @@ describe('the hero walkthrough', () => {
     expect(screen.queryByRole('button', { name: /walkthrough/ })).toBeNull()
   })
 })
+
+describe('the How it works diagram', () => {
+  it('opens each rule at the sentence it comes from', async () => {
+    const user = userEvent.setup()
+    render(<App today={TODAY} />)
+    const how = document.getElementById('how')!
+    const buttons = within(how).getAllByRole('button')
+    expect(buttons.length).toBe(6)
+    for (const button of buttons) {
+      await user.click(button)
+      const mark = document.querySelector('dialog.statute mark')!
+      const cite = button.querySelector('.cite')!.textContent!
+      const quote = Object.values(QUOTES).find((q) => q.sentence === mark.textContent)
+      expect(quote?.cite).toBe(cite)
+      await user.click(within(document.querySelector('dialog.statute') as HTMLElement).getByRole('button', { name: 'Close' }))
+    }
+  })
+})

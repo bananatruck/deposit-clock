@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
-import type { QuoteId } from '../law/quotes.ts'
+import { QUOTES, type QuoteId } from '../law/quotes.ts'
 import { OFFICIAL_URL, SOURCE } from '../law/source.ts'
 import { HashStatus, useHashCheck } from './HashCheck.tsx'
 import { HeroDemo } from './HeroDemo.tsx'
@@ -9,6 +9,16 @@ import { StatuteDialog } from './StatuteDialog.tsx'
 import { Tool } from './Tool.tsx'
 
 const REPO = 'https://github.com/bananatruck/deposit-clock'
+
+/** The rules in the How it works diagram, each opening the sentence it comes from. */
+const RULES: [QuoteId, string][] = [
+  ['inspectionWindow', 'lease end minus 14 days'],
+  ['inspectionNotice', 'inspection minus 48 hours'],
+  ['returnDeadline', 'move-out plus 21 days'],
+  ['documentsRequest', 'statement plus 14 days'],
+  ['documentsDue', 'request plus 14 days'],
+  ['smallDeductions', 'deductions of $125 or less'],
+]
 
 function Arrow() {
   return (
@@ -80,7 +90,7 @@ export function App({ today }: { today?: string }) {
             </div>
             <div className="hero-right">
               <p>
-                Enter your move-out date and a few lease facts. You get every deadline, yours and your landlord’s, each next to the
+                Enter your move-out date and a few lease facts. You get the deadlines of your deposit return, yours and your landlord’s, each next to the
                 exact sentence of California law it comes from.
               </p>
               <a className="button button-accent" href="#dates">
@@ -96,8 +106,8 @@ export function App({ today }: { today?: string }) {
 
         <section className="facts" aria-label="Facts you can check">
           <div className="fact">
-            <p className="fact-big">21 days</p>
-            <p>From the day you move out to the day the deposit is due back, in (h)(1). Open the date to read the sentence.</p>
+            <p className="fact-big">6 dates</p>
+            <p>Worked out from yours, each shown with the sentence of section 1950.5 that sets it and the subdivision it is in.</p>
           </div>
           <div className="fact">
             <p className="fact-big">Word for word</p>
@@ -127,13 +137,15 @@ export function App({ today }: { today?: string }) {
               <span className="how-num" aria-hidden="true">2</span>
               <h3>One sentence of law per rule</h3>
               <ul className="rule-list">
-                <li><span className="cite">(f)(1)</span> lease end minus 14 days</li>
-                <li><span className="cite">(f)(1)</span> inspection minus 48 hours</li>
-                <li><span className="cite">(h)(1)</span> move-out plus 21 days</li>
-                <li><span className="cite">(h)(5)</span> statement plus 14 days</li>
-                <li><span className="cite">(h)(5)</span> request plus 14 days</li>
-                <li><span className="cite">(h)(4)(A)</span> deductions of $125 or less</li>
+                {RULES.map(([id, text]) => (
+                  <li key={id}>
+                    <button type="button" className="rule-button" onClick={(e) => openLaw(id, e.currentTarget)}>
+                      <span className="cite">{QUOTES[id].cite}</span> {text}
+                    </button>
+                  </li>
+                ))}
               </ul>
+              <p className="hint">Press a rule to read its sentence in the full section.</p>
             </li>
             <li className="how-step">
               <span className="how-num" aria-hidden="true">3</span>
@@ -192,7 +204,7 @@ export function App({ today }: { today?: string }) {
               On June 14 a statement arrives keeping $120 for cleaning, with no receipts. At $125 or less, receipts do not have to come
               with it, but she has until June 28 to ask for them. She hands in the request on June 16, so the landlord has until June 30.
             </p>
-            <p className="hint">Her dates are loaded in the tool below as the sample.</p>
+            <p className="hint">Her dates are loaded in the tool below as the sample, each with the sentence of law it comes from.</p>
           </div>
         </section>
 
